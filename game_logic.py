@@ -1,68 +1,85 @@
-# DF2 - Validacion de la jugada
-# RF-04, RF-07 y RF-08
 
-lista_disparos = "A2D1"
-valida = 0
+# Proyecto integrador - Fase 4
+# Batalla Naval Simplificada
+# Equipo Los 404
 
-print("===== VALIDACION DE LA JUGADA =====")
-print("Disparos realizados:", lista_disparos)
 
-while valida == 0:
+# DF1 - Crear el estado de un jugador
+def crear_jugador():
+    return {
+        "barcos": [],
+        "disparos": [],
+        "hundidos": 0
+    }
 
-    coord = input("Ingrese una coordenada (A1-D4): ")
 
+# DF2 - Validar el formato de la coordenada
+def validar_coordenada(coord):
     if len(coord) != 2:
-        print("Coordenada invalida")
+        return False
 
-    elif not ("A" <= coord[0] <= "D" and
-              "1" <= coord[1] <= "4"):
-        print("Coordenada invalida")
+    if not ("A" <= coord[0] <= "D"):
+        return False
+
+    if not ("1" <= coord[1] <= "4"):
+        return False
+
+    return True
+
+
+# DF1 - Colocar un barco
+def colocar_barco(jugador, coord):
+    if not validar_coordenada(coord):
+        return "Coordenada invalida"
+
+    if coord in jugador["barcos"]:
+        return "Casilla ocupada"
+
+    if len(jugador["barcos"]) >= 3:
+        return "Ya tiene tres barcos"
+
+    jugador["barcos"].append(coord)
+
+    return "Barco colocado"
+
+
+# DF2 - Validar un disparo
+def validar_disparo(jugador, coord):
+    if not validar_coordenada(coord):
+        return "Coordenada invalida"
+
+    if coord in jugador["disparos"]:
+        return "Casilla repetida"
+
+    return "Valida"
+
+
+# DF1 - Procesar el disparo
+def procesar_disparo(atacante, rival, coord):
+    resultado = validar_disparo(atacante, coord)
+
+    if resultado != "Valida":
+        return resultado
+
+    atacante["disparos"].append(coord)
+
+    if coord in rival["barcos"]:
+        atacante["hundidos"] += 1
+        return "Impacto"
+
+    return "Agua"
+
+
+# DF3 - Determinar el fin de la partida
+def determinar_ganador(jugador1, jugador2):
+    if jugador1["hundidos"] == 3 and jugador2["hundidos"] == 3:
+        return "Empate"
+
+    elif jugador1["hundidos"] == 3:
+        return "Ganador: Jugador 1"
+
+    elif jugador2["hundidos"] == 3:
+        return "Ganador: Jugador 2"
 
     else:
-        i = 0
-        encontrado = 0
-
-        while i < len(lista_disparos) and encontrado == 0:
-
-            if (lista_disparos[i] == coord[0] and
-                lista_disparos[i + 1] == coord[1]):
-
-                encontrado = 1
-
-            else:
-                i = i + 2
-
-        if encontrado == 1:
-            print("Casilla repetida")
-
-        else:
-            valida = 1
-            print("Coordenada valida y disponible")
-
-
-# DF3 Fin de la partida
-# Comprobacion del ganador o empate
-
-print("\n===== FIN DE LA PARTIDA =====")
-
-hundidos_j1 = 0
-hundidos_j2 = 0
-fin = 0
-
-hundidos_j1 = int(input("Barcos hundidos por el Jugador 1 (0-3): "))
-hundidos_j2 = int(input("Barcos hundidos por el Jugador 2 (0-3): "))
-
-if hundidos_j1 == 3 and hundidos_j2 == 3:
-    print("Empate")
-    fin = 1
-
-elif hundidos_j1 == 3:
-    print("Ganador: Jugador 1")
-    fin = 1
-
-elif hundidos_j2 == 3:
-    print("Ganador: Jugador 2")
-    fin = 1
-
-else:
-    print("La partida continua")
+        return "La partida continua"

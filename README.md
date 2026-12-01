@@ -4,73 +4,157 @@ Proyecto integrador de primer nivel · Lógica de Programación · UIDE · Paral
 
 Equipo: Los 404
 
-Juego por turnos para dos jugadores, con un tablero de 4x4 y tres barcos por jugador. El objetivo es hundir los tres barcos del rival. El proyecto contará con un modo local y, posteriormente, un modo multijugador cliente-servidor en red LAN.
+## Descripción del juego
+
+Batalla Naval Simplificada es un juego por turnos para dos jugadores, con un tablero de 4x4 y tres barcos por jugador.
+
+El objetivo consiste en hundir los tres barcos del rival mediante disparos realizados con coordenadas desde A1 hasta D4.
+
+El proyecto cuenta con un modo local y una implementación del modo multijugador mediante sockets TCP en una red LAN.
 
 ## Integrantes
 
 - Ingrid Muzo
-- Emilio orozco
+- Emilio Orozco
 - Luis Ñacata 
+
+## Reglas del juego
+
+- Cada jugador debe colocar tres barcos.
+- Las coordenadas deben estar entre A1 y D4.
+- No se pueden colocar barcos en casillas ocupadas.
+- No se permiten disparos repetidos.
+- Cada jugador realiza un disparo válido por ronda.
+- Gana el jugador que hunda los tres barcos del rival.
+- Si ambos jugadores hunden los tres barcos en la misma ronda, se declara un empate.
 
 ## Cómo ejecutarlo
 
-Requiere Python 3. Desde la carpeta del repositorio, ejecutar: 
+Requiere Python 3.
+
+### Modo local
+
+Desde la carpeta del repositorio, ejecutar:
+
 ```bash
 python juego.py
 ```
 
-Permite acceder al menú principal del juego.
+Seleccionar la opción Jugar, colocar los barcos de ambos jugadores y realizar los disparos por turnos.
+
+### Modo multijugador
+
+En la máquina virtual del Jugador 1, ejecutar:
 
 ```bash
-python game_logic.py
+python server.py
 ```
 
-Permite comprobar la validación de la jugada y el fin de la partida.
+En la máquina virtual del Jugador 2, ejecutar:
+
+```bash
+python client.py
+```
+
+El servidor debe iniciarse antes que el cliente.
+
+### Configuración de red
+
+| Elemento | Configuración |
+|---|---|
+| Servidor (VM1) | 192.168.10.66 |
+| Cliente (VM2) | 192.168.10.67 |
+| Protocolo | TCP |
+| Puerto del servidor | 5000 |
+
+Las direcciones IP corresponden al diseño de red establecido en las fases anteriores y deben comprobarse antes de ejecutar el modo multijugador.
+
+Para realizar una prueba en una sola computadora, se puede cambiar temporalmente la variable HOST de client.py a 127.0.0.1.
 
 ## Estructura del repositorio
 
 | Archivo | Qué hace | Estado |
 |---|---|---|
-| `juego.py` | Menú principal que se repite hasta seleccionar Salir. | Terminado |
-| `game_logic.py` | Validación de coordenadas, disparos repetidos y determinación del ganador o empate. | Terminado |
-| `server.py` | Comentario sobre las funciones que realizará el servidor (Jugador 1). | Pendiente para la Fase 4 |
-| `client.py` | Comentario sobre las funciones que realizará el cliente (Jugador 2). | Pendiente para la Fase 4 |
-| `diseno/` | Diagramas RAPTOR correspondientes a la Fase 2. | Agregados |
+| `juego.py` | Menú principal, interacción y partida completa en modo local. | Implementado y probado |
+| `game_logic.py` | Funciones de validación, colocación de barcos, disparos y ganador. | Implementado y probado en modo local |
+| `server.py` | Servidor TCP que controla la partida multijugador. | Implementado, pendiente de pruebas |
+| `client.py` | Cliente TCP que envía coordenadas y recibe resultados. | Implementado, pendiente de pruebas |
+| `diseno/` | Diagramas RAPTOR de la Fase 2. | Conservados |
+| `README.md` | Documentación del proyecto. | Actualizado |
+| `LICENSE` | Licencia MIT. | Conservado |
 
 ## Del diseño al código
 
-| Diagrama de la Fase 2 | Archivo y líneas | Qué cambió al traducirlo |
-|---|---|---|
-| DF1 Partida completa (solo el menú) | `juego.py`, líneas 1-18 | El Loop se convirtió en while y las selecciones en if, elif y else. |
-| DF2 Validación de la jugada | `game_logic.py`, líneas 1-40 | Se utilizó len() para validar la longitud y while para repetir las jugadas inválidas o repetidas. Los índices comienzan desde 0 en Python. |
-| DF3 Fin de la partida | `game_logic.py`, líneas 43-68 | Las selecciones se tradujeron a if, elif y else para determinar el ganador, empate o continuación de la partida. |
+| Función | Archivo | Recibe | Devuelve | Diagrama de la Fase 2 |
+|---|---|---|---|---|
+| `crear_jugador()` | game_logic.py | Ningún parámetro | Diccionario con el estado del jugador | DF1 |
+| `validar_coordenada()` | game_logic.py | Coordenada | True o False | DF2 |
+| `colocar_barco()` | game_logic.py | Jugador y coordenada | Mensaje de validación o colocación | DF1 y DF2 |
+| `validar_disparo()` | game_logic.py | Jugador y coordenada | Resultado de la validación | DF2 |
+| `procesar_disparo()` | game_logic.py | Atacante, rival y coordenada | Impacto, Agua o mensaje de error | DF1 y DF2 |
+| `determinar_ganador()` | game_logic.py | Jugador 1 y Jugador 2 | Ganador, empate o continuación | DF3 |
+| `ingresar_barcos()` | juego.py | Jugador y nombre | No devuelve un valor explícito | DF1 |
+| `realizar_turno()` | juego.py | Atacante, rival y nombre | Resultado del disparo válido | DF1 y DF2 |
+| `jugar()` | juego.py | Ningún parámetro | No devuelve un valor explícito | DF1 |
+| `menu()` | juego.py | Ningún parámetro | No devuelve un valor explícito | DF1 |
 
-El bucle de turnos de la partida completa y la comunicación mediante sockets se implementarán en la Fase 4.
+## Cambios desde la Fase 3
 
-## Video explicativo
+- Se implementó una partida completa en modo local.
+- Se organizaron las operaciones del juego mediante funciones.
+- Se reemplazaron las cadenas de coordenadas por listas.
+- Se utilizaron diccionarios para almacenar el estado de los jugadores.
+- Se separó la lógica del juego de la interacción con el usuario.
+- Se eliminaron las instrucciones input y print de game_logic.py.
+- Se reutilizaron las mismas funciones para ambos jugadores.
+- Se implementaron las conexiones mediante sockets TCP.
+- El servidor utiliza las funciones de game_logic.py para procesar las jugadas.
+- Se eliminó la comprobación redundante del resultado del disparo en el servidor.
 
-Enlace: https://drive.google.com/file/d/1d8ARI4lngzu4i1kTPfq4LzTcOSiKlguG/view?usp=drivesdk
+## Pruebas de funcionamiento
 
-En el video se demostrará el funcionamiento del menú, la validación de una jugada inválida, el fin de la partida y la traducción de los diagramas RAPTOR a Python.
+| Prueba | Estado |
+|---|---|
+| Menú principal | Correcto |
+| Colocación de barcos | Correcto |
+| Coordenadas inválidas | Correcto |
+| Colocación repetida | Correcto |
+| Disparos repetidos | Correcto |
+| Detección de impactos | Correcto |
+| Disparos al agua | Correcto |
+| Victoria del Jugador 1 | Correcto |
+| Victoria del Jugador 2 | Correcto |
+| Empate | Correcto |
+| Conexión TCP local | Pendiente |
+| Conexión entre máquinas virtuales | Pendiente |
+| Partida completa multijugador | Pendiente |
+
+## Video explicativo - Fase 4
+
+Enlace: [Agregar enlace del nuevo video]
+
+En el video se demostrará una partida completa en modo local, incluyendo una jugada inválida y la explicación de dos funciones de game_logic.py.
 
 ## Licencia
 
-Este proyecto se distribuye bajo la licencia MIT, una licencia de código abierto. El texto completo estará disponible en el archivo `LICENSE`.
+Este proyecto se distribuye bajo la licencia MIT. El texto completo se encuentra en el archivo LICENSE.
 
 ## Declaración de autoría
 
-Declaramos que el proyecto fue desarrollado por los integrantes del equipo Los 404, con el apoyo de las herramientas citadas en la sección Créditos. El equipo es responsable de revisar, comprender y comprobar el funcionamiento del código presentado.
+Declaramos que el proyecto fue desarrollado por los integrantes del equipo Los 404 con el apoyo de las herramientas mencionadas en la sección de créditos.
+
+El equipo es responsable de revisar, comprender y comprobar el funcionamiento del código presentado.
 
 ## Créditos
 
 | Recurso | Autor o fuente | Dónde se usa | Licencia |
 |---|---|---|---|
-| Python 3 | Python Software Foundation | Ejecución del código | PSF License |
-| Plantilla README | Docente de Lógica de Programación - UIDE | Organización del README.md | Material académico, licencia no especificada |
+| Python 3 | Python Software Foundation | Desarrollo y ejecución del juego | PSF License |
+| Biblioteca socket | Biblioteca estándar de Python | Comunicación TCP entre servidor y cliente | PSF License |
+| Plantilla README | Docente de Lógica de Programación - UIDE | Organización de la documentación | Material académico, licencia no especificada |
 
 ### Uso de IA
 
 | Herramienta | Para qué la usamos | Qué revisamos o cambiamos nosotros |
 |---|---|---|
-| ChatGPT (OpenAI) | Apoyo en la traducción de los diagramas a Python, generación de código y redacción del README. | Revisamos las condiciones, incorporamos el código al proyecto y realizamos pruebas de funcionamiento. |
-| Claude (Anthropic) | Apoyo en el diseño inicial de los diagramas y documentación de la Fase 2. | Revisamos los diagramas y ajustamos algunas condiciones durante su elaboración en RAPTOR. |
+| ChatGPT (OpenAI) | Apoyo en la generación y organización del código, implementación de funciones, sockets TCP y documentación. | Incorporamos el código al proyecto, realizamos pruebas del modo local, revisamos las validaciones y modificamos la función realizar_turno para evitar repetir la lógica en el servidor. |
