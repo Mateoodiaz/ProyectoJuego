@@ -77,8 +77,8 @@ Para realizar una prueba en una sola computadora, se puede cambiar temporalmente
 |---|---|---|
 | `juego.py` | Menú principal, interacción y partida completa en modo local. | Implementado y probado |
 | `game_logic.py` | Funciones de validación, colocación de barcos, disparos y ganador. | Implementado y probado en modo local |
-| `server.py` | Servidor TCP que controla la partida multijugador. | Implementado, pendiente de pruebas |
-| `client.py` | Cliente TCP que envía coordenadas y recibe resultados. | Implementado, pendiente de pruebas |
+| `server.py` | Servidor TCP que controla la partida multijugador. | Implementado y probado en localhost |
+| `client.py` | Cliente TCP que envía coordenadas y recibe resultados. | Implementado y probado en localhost |
 | `diseno/` | Diagramas RAPTOR de la Fase 2. | Conservados |
 | `README.md` | Documentación del proyecto. | Actualizado |
 | `LICENSE` | Licencia MIT. | Conservado |
@@ -125,8 +125,8 @@ Para realizar una prueba en una sola computadora, se puede cambiar temporalmente
 | Victoria del Jugador 1 | Correcto |
 | Victoria del Jugador 2 | Correcto |
 | Empate | Correcto |
-| Conexión TCP local | Pendiente |
-| Conexión entre máquinas virtuales | Pendiente |
+| Conexión TCP local | Correcto |
+| Partida completa multijugador en localhost | Correcto |
 | Partida completa multijugador | Pendiente |
 
 ## Video explicativo - Fase 4
