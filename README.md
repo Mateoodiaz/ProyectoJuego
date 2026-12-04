@@ -131,7 +131,7 @@ Para realizar una prueba en una sola computadora, se puede cambiar temporalmente
 
 ## Video explicativo - Fase 4
 
-Enlace: [Agregar enlace del nuevo video]
+Enlace: [(https://drive.google.com/file/d/1aPMG1A_c4TMMbWQAECPpzYg2QFr1q-uz/view?usp=drivesdk)]
 
 En el video se demostrará una partida completa en modo local, incluyendo una jugada inválida y la explicación de dos funciones de game_logic.py.
 
